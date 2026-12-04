@@ -46,3 +46,4 @@ yarn-error.log
 /coverage
 /junit.xml
 .env.testing
+storybook-static

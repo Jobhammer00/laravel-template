@@ -45,7 +45,6 @@ return [
             'svelte',
             'ts',
             'tsx',
-            'vue',
         ],
 
     ],

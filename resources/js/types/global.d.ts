@@ -24,10 +24,10 @@ declare module '@inertiajs/core' {
     }
 }
 
-declare module 'vue' {
-    interface ComponentCustomProperties {
-        $inertia: typeof Router;
-        $page: Page;
-        $headManager: ReturnType<typeof createHeadManager>;
+declare module 'react' {
+    // T must match React's own declaration to merge.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface InputHTMLAttributes<T> {
+        passwordrules?: string;
     }
 }
