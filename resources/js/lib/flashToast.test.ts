@@ -1,10 +1,10 @@
-import { router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/react';
+import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { toast } from 'vue-sonner';
 import { initializeFlashToast } from '@/lib/flashToast';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { on: vi.fn() } }));
-vi.mock('vue-sonner', () => ({
+vi.mock('@inertiajs/react', () => ({ router: { on: vi.fn() } }));
+vi.mock('sonner', () => ({
     toast: {
         success: vi.fn(),
         info: vi.fn(),

@@ -1,12 +1,8 @@
-// @vitest-environment happy-dom
-import * as Sentry from '@sentry/vue';
+import * as Sentry from '@sentry/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { App } from 'vue';
 import { initializeSentry } from '@/lib/sentry';
 
-vi.mock('@sentry/vue', () => ({ init: vi.fn() }));
-
-const app = {} as App;
+vi.mock('@sentry/react', () => ({ init: vi.fn() }));
 
 function meta(name: string, content: string): void {
     const tag = document.createElement('meta');
@@ -26,10 +22,9 @@ describe('initializeSentry', () => {
         meta('sentry-environment', 'acceptance');
         meta('sentry-release', 'abc123');
 
-        initializeSentry(app);
+        initializeSentry();
 
         expect(Sentry.init).toHaveBeenCalledWith({
-            app,
             dsn: 'https://key@sentry.example/1',
             environment: 'acceptance',
             release: 'abc123',
@@ -40,7 +35,7 @@ describe('initializeSentry', () => {
         meta('sentry-dsn', 'https://key@sentry.example/1');
         meta('sentry-environment', '');
 
-        initializeSentry(app);
+        initializeSentry();
 
         expect(Sentry.init).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -53,7 +48,7 @@ describe('initializeSentry', () => {
     it('stays off without a DSN', () => {
         meta('sentry-dsn', '');
 
-        initializeSentry(app);
+        initializeSentry();
 
         expect(Sentry.init).not.toHaveBeenCalled();
     });

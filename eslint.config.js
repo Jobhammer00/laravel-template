@@ -1,8 +1,11 @@
+import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
-import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
 import prettier from 'eslint-config-prettier/flat';
 import importPlugin from 'eslint-plugin-import';
-import vue from 'eslint-plugin-vue';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import typescript from 'typescript-eslint';
 
 const controlStatements = [
     'if',
@@ -21,9 +24,39 @@ const paddingAroundControl = [
     ]),
 ];
 
-export default defineConfigWithVueTs(
-    vue.configs['flat/essential'],
-    vueTsConfigs.recommended,
+export default [
+    js.configs.recommended,
+    ...typescript.configs.recommended,
+    {
+        ...react.configs.flat.recommended,
+        ...react.configs.flat['jsx-runtime'],
+        languageOptions: {
+            globals: {
+                ...globals.browser,
+            },
+        },
+        rules: {
+            ...react.configs.flat.recommended.rules,
+            ...react.configs.flat['jsx-runtime'].rules,
+            'react/react-in-jsx-scope': 'off',
+            'react/prop-types': 'off',
+            'react/no-unescaped-entities': 'off',
+        },
+        settings: {
+            react: {
+                version: 'detect',
+            },
+        },
+    },
+    {
+        plugins: {
+            'react-hooks': reactHooks,
+        },
+        rules: {
+            'react-hooks/rules-of-hooks': 'error',
+            'react-hooks/exhaustive-deps': 'warn',
+        },
+    },
     {
         plugins: {
             import: importPlugin,
@@ -38,10 +71,6 @@ export default defineConfigWithVueTs(
             },
         },
         rules: {
-            'vue/multi-word-component-names': 'off',
-            // A component that is used but not imported renders unstyled and
-            // only logs a console warning; vue-tsc does not catch it.
-            'vue/no-undef-components': 'error',
             '@typescript-eslint/no-explicit-any': 'off',
             '@typescript-eslint/consistent-type-imports': [
                 'error',
@@ -64,25 +93,10 @@ export default defineConfigWithVueTs(
         },
     },
     {
-        // Pages have a single root element. Vue 3 allows fragments, so without
-        // this rule a second root goes unnoticed — and a page then inherits its
-        // parent's layout classes on a varying number of children. With
-        // Inertia that happens easily, because `<Head>` naturally sits next to
-        // the content.
-        //
-        // Pages only: components such as dropdown contents are deliberately
-        // absorbed into their parent and would break with a wrapper.
-        files: ['resources/js/pages/**/*.vue'],
-        rules: {
-            'vue/no-multiple-template-root': 'error',
-        },
-    },
-    {
         plugins: {
             '@stylistic': stylistic,
         },
         rules: {
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
             '@stylistic/padding-line-between-statements': [
                 'error',
                 ...paddingAroundControl,
@@ -95,6 +109,7 @@ export default defineConfigWithVueTs(
             'node_modules',
             'public',
             'bootstrap/ssr',
+            'storybook-static',
             'tailwind.config.js',
             'vite.config.ts',
             'vitest.config.ts',
@@ -114,4 +129,4 @@ export default defineConfigWithVueTs(
             '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
         },
     },
-);
+];
