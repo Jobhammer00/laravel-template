@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Spatie\Health\Checks\Check;
@@ -13,7 +14,9 @@ use Spatie\Health\Checks\Checks\ScheduleCheck;
 use Spatie\Health\Facades\Health;
 
 test('the application checks are registered', function () {
-    expect(Health::registeredChecks()->map(fn (Check $check) => $check::class))->toContain(
+    $checks = Health::registeredChecks()->map(fn (Check $check) => $check::class);
+
+    expect($checks)->toContain(
         DebugModeCheck::class,
         EnvironmentCheck::class,
         DatabaseCheck::class,
@@ -32,6 +35,16 @@ test('the scheduler runs the checks and beats the heart every minute', function 
     expect($commands->implode(' '))
         ->toContain('health:check')
         ->toContain('health:schedule-check-heartbeat');
+});
+
+test('the health page sends a guest to the login', function () {
+    $this->get('/health')->assertRedirect(route('login'));
+});
+
+test('the health page is open to a signed-in user', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/health')
+        ->assertOk();
 });
 
 test('oh dear gets no results without the right secret', function () {

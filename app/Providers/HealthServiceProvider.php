@@ -13,7 +13,8 @@ use Spatie\Health\Checks\Checks\ScheduleCheck;
 use Spatie\Health\Facades\Health;
 
 /**
- * The checks Oh Dear reads (spatie/laravel-health, /oh-dear-health-check-results).
+ * The checks behind /health and the checks Oh Dear reads
+ * (spatie/laravel-health, /oh-dear-health-check-results).
  *
  * Every external system and every critical process gets its own check
  * (docs/harnas/rules/health-checks.md). The scheduler runs them

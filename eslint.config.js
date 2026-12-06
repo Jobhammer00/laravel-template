@@ -115,6 +115,12 @@ export default [
             'vitest.config.ts',
             'resources/js/actions/**',
             'resources/js/components/ui/*',
+            // Route14's prototype kit: its design-system export writes these as they are (docs/besluiten.md B3).
+            'resources/js/components/BrandAsset.tsx',
+            'resources/js/components/motion/*.tsx',
+            'resources/js/lib/assets.ts',
+            'resources/js/lib/reveal.ts',
+            'resources/js/lib/stock.ts',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
         ],

@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { lang } from '../resources/js/lib/lang-plugin';
 
 const path = (relative: string) =>
     fileURLToPath(new URL(relative, import.meta.url));
@@ -11,7 +12,7 @@ const path = (relative: string) =>
 // `php artisan wayfinder:generate --with-form` (or `npm run build`) once so
 // the route helpers exist.
 export default defineConfig({
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), lang()],
     resolve: {
         alias: [
             // Stories render without a server: usePage returns the page a
