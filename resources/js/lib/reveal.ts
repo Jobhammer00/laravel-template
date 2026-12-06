@@ -1,8 +1,7 @@
 // The kit's motion helpers (#280): a screen gets an entrance on scroll, a staggered row or the scroll position in one
-// line, instead of sixty of its own. The looks of v-reveal are in resources/css/motion.css ([data-reveal]). B219: the
-// design-system export copies this file into the client app as it is.
-import { onMounted, onUnmounted, ref } from 'vue';
-import type { Directive, Ref } from 'vue';
+// line, instead of sixty of its own. The looks are in resources/css/motion.css ([data-reveal]). B219: the design-system
+// export copies this file into the client app as it is, so it stays free of any framework: the React hooks are in
+// hooks/use-reveal.ts and hooks/use-scroll-progress.ts.
 
 export type RevealVariant =
     | 'up'
@@ -31,62 +30,44 @@ function observe(el: Element): void {
 }
 
 /**
- * `v-reveal="'up'"` shows the element when it scrolls into view; `v-reveal:200` waits 200 ms; `v-reveal.stagger`
- * reveals the children one after the other.
+ * Shows the element when it scrolls into view; a delay (ms) waits that long; `stagger` reveals the children one after
+ * the other.
  */
-export const vReveal: Directive<HTMLElement, RevealVariant | undefined> = {
-    mounted(el, { value, arg, modifiers }) {
-        const delay = Number(arg ?? 0) || 0;
-        const targets = modifiers.stagger
-            ? ([...el.children] as HTMLElement[])
-            : [el];
-        targets.forEach((target, i) => {
-            target.dataset.reveal = value ?? 'up';
-            target.style.setProperty(
-                '--reveal-delay',
-                `${delay + (modifiers.stagger ? i * 90 : 0)}ms`,
-            );
-            observe(target);
-        });
-    },
-};
+export function reveal(
+    el: HTMLElement,
+    variant: RevealVariant = 'up',
+    { delay = 0, stagger = false }: { delay?: number; stagger?: boolean } = {},
+): void {
+    const targets = stagger ? ([...el.children] as HTMLElement[]) : [el];
+    targets.forEach((target, i) => {
+        target.dataset.reveal = variant;
+        target.style.setProperty(
+            '--reveal-delay',
+            `${delay + (stagger ? i * 90 : 0)}ms`,
+        );
+        observe(target);
+    });
+}
 
 /**
  * How far an element has scrolled through the screen, from 0 (its top at the bottom of the screen) to 1 (its bottom
  * at the top); without an element, how far the page has scrolled.
  */
-export function useScrollProgress(target?: Ref<HTMLElement | null>) {
-    const progress = ref(0);
-    let frame = 0;
-    const measure = () => {
-        frame = 0;
-        const screen = window.innerHeight;
-        if (target) {
-            const box = target.value?.getBoundingClientRect();
-            progress.value = box
-                ? Math.min(
-                      1,
-                      Math.max(0, (screen - box.top) / (screen + box.height)),
-                  )
-                : 0;
-        } else {
-            const room = document.documentElement.scrollHeight - screen;
-            progress.value = room > 0 ? Math.min(1, scrollY / room) : 0;
-        }
-    };
-    const schedule = () => (frame ||= requestAnimationFrame(measure));
-    onMounted(() => {
-        measure();
-        addEventListener('scroll', schedule, { passive: true });
-        addEventListener('resize', schedule);
-    });
-    onUnmounted(() => {
-        removeEventListener('scroll', schedule);
-        removeEventListener('resize', schedule);
-        cancelAnimationFrame(frame);
-    });
+export function measureScrollProgress(el?: HTMLElement | null): number {
+    const screen = window.innerHeight;
+    if (el !== undefined) {
+        const box = el?.getBoundingClientRect();
 
-    return progress;
+        return box
+            ? Math.min(
+                  1,
+                  Math.max(0, (screen - box.top) / (screen + box.height)),
+              )
+            : 0;
+    }
+    const room = document.documentElement.scrollHeight - screen;
+
+    return room > 0 ? Math.min(1, scrollY / room) : 0;
 }
 
 /** Whether the person asked their system for less motion. */

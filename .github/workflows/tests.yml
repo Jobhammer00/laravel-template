@@ -33,6 +33,10 @@ jobs:
 
       - name: Setup Application
         run: composer setup
+        # .env.example points at Postgres; CI has none and the tests use in-memory SQLite (phpunit.xml).
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
 
       - name: Run CI Checks
         run: composer ci:check

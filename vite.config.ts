@@ -1,16 +1,16 @@
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
-import vue from '@vitejs/plugin-vue';
+import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import i18n from 'laravel-vue-i18n/vite';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+import { lang } from './resources/js/lib/lang-plugin';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.ts'],
+            input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
                 bunny('Manrope', {
@@ -20,19 +20,12 @@ export default defineConfig({
         }),
         inertia(),
         tailwindcss(),
-        vue({
-            template: {
-                transformAssetUrls: {
-                    base: null,
-                    includeAbsolute: false,
-                },
-            },
-        }),
+        react(),
         wayfinder({
             formVariants: true,
         }),
-        // lang/nl/*.php for the frontend too (trans() in Vue); one set of texts for both sides.
-        i18n(),
+        // lang/nl/*.php for the frontend too (trans()); one set of texts for both sides.
+        lang(),
     ]),
     server: {
         watch: {

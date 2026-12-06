@@ -1,9 +1,9 @@
 resources/js/components/ui/*
 resources/views/mail/*
-# Route14's prototype kit: its design-system export writes these as they are (docs/besluiten.md B1).
+# Route14's prototype kit: its design-system export writes these as they are (docs/besluiten.md B3).
 resources/css/motion.css
-resources/js/components/BrandAsset.vue
-resources/js/components/motion/*.vue
+resources/js/components/BrandAsset.tsx
+resources/js/components/motion/*.tsx
 resources/js/lib/assets.ts
 resources/js/lib/reveal.ts
 resources/js/lib/stock.ts
